@@ -46,4 +46,3 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Open `notebooks/eda_and_preproccessing.ipynb`, select the `.venv` kernel, and run all cells.
