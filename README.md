@@ -21,16 +21,38 @@ End-to-end machine learning system to predict telecom customer churn and explain
 
 1. **Row-level cleaning:** Drop `customerID`, convert `TotalCharges` to `float64` (fill `tenure == 0` blanks with `0.0`), consolidate `"No internet service"` / `"No phone service"` to `"No"`, and map `Churn` to `1`/`0`.
 2. **Stratified 80/20 Split First:** `5,634` train / `1,409` test rows, preserving the exact `26.54%` churn ratio in both splits.
-3. **In-Fold / Train-Only Fitting:** `ColumnTransformer` with `StandardScaler` (`tenure`, `MonthlyCharges`, `TotalCharges`), `passthrough` (`SeniorCitizen`), and `OneHotEncoder(handle_unknown="ignore")` fitted **strictly on `X_train`**.
+3. **In-Fold / Train-Only Fitting:** `ColumnTransformer` with `StandardScaler` (`tenure`, `MonthlyCharges`, `TotalCharges`), `passthrough` (`SeniorCitizen`), and `OneHotEncoder(handle_unknown="ignore")` fitted **strictly on `X_train`**, saved to `models/preprocessor.joblib` via `src/preprocessing.py`.
+
+## Model Comparison Results (Task 3 — Stratified 5-Fold CV on Training Set)
+
+| Model | Precision | Recall | F1-Score | ROC-AUC |
+|---|---:|---:|---:|---:|
+| **XGBoost (Tuned)** | 0.5151 | **0.8214** | 0.6331 | **0.8489** |
+| **Random Forest (Tuned)** | 0.5282 | 0.7980 | **0.6355** | 0.8482 |
+| Logistic Regression (Default) | 0.6531 | 0.5431 | 0.5924 | 0.8461 |
+| XGBoost (Default) | **0.6597** | 0.5338 | 0.5898 | 0.8460 |
+| Logistic Regression (Balanced) | 0.5175 | 0.8027 | 0.6291 | 0.8458 |
+| XGBoost (Weighted) | 0.5252 | 0.7880 | 0.6302 | 0.8446 |
+| Random Forest (Balanced) | 0.5667 | 0.6415 | 0.6017 | 0.8241 |
+| Random Forest (Default) | 0.6302 | 0.4776 | 0.5429 | 0.8218 |
+| Dummy (Most Frequent) | 0.0000 | 0.0000 | 0.0000 | 0.5000 |
+
+- **Selected Primary Candidate:** `XGBoost (Tuned)` (`0.8489` ROC-AUC, `82.14%` Recall, `0.6331` F1-Score), with `Random Forest (Tuned)` as a close runner-up (`0.8482` ROC-AUC, `0.6355` F1-Score).
+- **Test Set Integrity:** The 20% test set (`1,409` rows) remains strictly untouched until Task 4 final evaluation & SHAP analysis.
 
 ## Project Structure
 
 ```text
 ├── data/
 │   └── archive/WA_Fn-UseC_-Telco-Customer-Churn.csv
+├── models/
+│   └── preprocessor.joblib
 ├── notebooks/
-│   └── eda_and_preproccessing.ipynb
+│   ├── eda_and_preproccessing.ipynb
+│   └── modeling.ipynb
 ├── src/
+│   ├── __init__.py
+│   └── preprocessing.py
 ├── Task1/
 │   └── Qaisar_Shabbir_Task_1_Project_Plan.docx
 ├── .gitignore
