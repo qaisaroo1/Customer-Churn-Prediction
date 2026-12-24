@@ -38,7 +38,17 @@ End-to-end machine learning system to predict telecom customer churn and explain
 | Dummy (Most Frequent) | 0.0000 | 0.0000 | 0.0000 | 0.5000 |
 
 - **Selected Primary Candidate:** `XGBoost (Tuned)` (`0.8489` ROC-AUC, `82.14%` Recall, `0.6331` F1-Score), with `Random Forest (Tuned)` as a close runner-up (`0.8482` ROC-AUC, `0.6355` F1-Score).
-- **Test Set Integrity:** The 20% test set (`1,409` rows) remains strictly untouched until Task 4 final evaluation & SHAP analysis.
+
+## Final Held-Out Test Set Results (Task 4 — Evaluated Once)
+
+| Evaluation | Precision | Recall | F1-Score | ROC-AUC |
+|---|---:|---:|---:|---:|
+| **Test Set (Default Threshold 0.50)** | 0.5059 | **0.8048** | 0.6213 | **0.8449** |
+| **Test Set (CV-Optimal Threshold 0.55)** | **0.5263** | 0.7754 | **0.6270** | **0.8449** |
+
+- **SHAP Business Insights:** Month-to-month contracts, early tenure, Fiber optic internet with higher monthly charges, and lack of `OnlineSecurity` / `TechSupport` are the strongest churn drivers.
+- **Error Analysis (40 Severe Mistakes):** False Positives (median `tenure = 13.0` mo, `$78.18`/mo) match the high-risk profile; False Negatives (median `tenure = 35.0` mo, `$65.25`/mo) are loyal-looking customers who left due to external factors not captured in billing data.
+- **Exported Pipeline:** Saved end-to-end `ColumnTransformer` + `XGBoost (Tuned)` pipeline to `models/final_churn_model.joblib`.
 
 ## Project Structure
 
@@ -46,9 +56,11 @@ End-to-end machine learning system to predict telecom customer churn and explain
 ├── data/
 │   └── archive/WA_Fn-UseC_-Telco-Customer-Churn.csv
 ├── models/
+│   ├── final_churn_model.joblib
 │   └── preprocessor.joblib
 ├── notebooks/
 │   ├── eda_and_preproccessing.ipynb
+│   ├── evaluation_and_insight.ipynb
 │   └── modeling.ipynb
 ├── src/
 │   ├── __init__.py
